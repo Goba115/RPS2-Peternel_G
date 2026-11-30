@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vremenska postaja - Meritve</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        .glava {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .paginacija a {
+            display: inline-block;
+            padding: 8px 14px;
+            margin: 0 2px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .paginacija a.aktivna {
+            background: #004085;
+            font-weight: bold;
+        }
+        .paginacija a.onemogoceno {
+            background: #ccc;
+            pointer-events: none;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            font-size: 14px;
+        }
+        th, td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: right;
+        }
+        th {
+            background-color: #343a40;
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+        .levo {
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glava">
+        <div>
+            <h2 style="margin: 0;">Vremenska postaja – Meritve</h2>
+            <small>Skupaj zapisov: <strong>{{ skupaj_vrstic }}</strong> | Stran <strong>{{ stran }}</strong> od <strong>{{ skupaj_strani }}</strong> (prikazanih po {{ na_stran }})</small>
+        </div>
+
+        <div class="paginacija">
+            <a href="/?stran={{ stran - 1 }}" class="{% if stran <= 1 %}onemogoceno{% endif %}">&laquo; Prejšnjih 1000</a>
+            
+            {% for s in range(1, skupaj_strani + 1) %}
+                <a href="/?stran={{ s }}" class="{% if s == stran %}aktivna{% endif %}">{{ s }}</a>
+            {% endfor %}
+            
+            <a href="/?stran={{ stran + 1 }}" class="{% if stran >= skupaj_strani %}onemogoceno{% endif %}">Naslednjih 1000 &raquo;</a>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th class="levo">Čas meritve</th>
+                <th>Temperatura (°C)</th>
+                <th>Tlak (hPa)</th>
+                <th>Napetost (V)</th>
+                <th>RSSI (dBm)</th>
+                <th>SNR (dB)</th>
+                <th>Uptime (ms)</th>
+                <th>Epoch</th>
+                <th class="levo">Vnešeno</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in meritve %}
+            <tr>
+                <td>{{ m.id }}</td>
+                <td class="levo">{{ m.cas }}</td>
+                <td><strong>{{ m.temperatura }}</strong></td>
+                <td>{{ m.tlak }}</td>
+                <td>{{ m.napetost }}</td>
+                <td>{{ m.rssi }}</td>
+                <td>{{ m.snr }}</td>
+                <td>{{ m.uptime_ms }}</td>
+                <td>{{ m.epoch }}</td>
+                <td class="levo">{{ m['vnešeno'] }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="10" style="text-align: center; padding: 20px;">Ni najdenih podatkov.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+</html>
